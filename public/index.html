@@ -175,6 +175,12 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;height:70px;display:flex;ali
 .fg input::placeholder,.fg textarea::placeholder{color:rgba(255,255,255,.18)}
 .fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,82,23,.1)}
 .fg select option{background:var(--dark2)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:.8rem;color:rgba(255,255,255,.6);margin:0 0 12px;line-height:1.5;cursor:pointer}
+.chk input{width:auto;margin-top:3px;accent-color:var(--orange)}
+.fmsg{font-size:.85rem;line-height:1.5;margin:4px 0 12px;display:none;padding:12px 14px;border-radius:4px}
+.fmsg.ok{display:block;background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.4);color:#7be0a4}
+.fmsg.err{display:block;background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.4);color:#ff9b8f}
+
 .fg textarea{resize:vertical;min-height:100px}
 .fbtn{width:100%;background:var(--orange);color:#fff;padding:15px 24px;border:none;border-radius:4px;cursor:pointer;font-family:'Barlow',sans-serif;font-size:.88rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transition:background .2s,transform .2s;margin-top:4px}
 .fbtn:hover{background:var(--orange2);transform:translateY(-2px)}
@@ -418,25 +424,54 @@ footer{background:var(--dark);border-top:1px solid rgba(232,82,23,.14);padding:4
         <form id="contact-form" action="/api/contact" method="POST" onsubmit="handleForm(event)">
           <input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0" aria-hidden="true"/>
           <div class="frow">
-            <div class="fg"><label>Nombre</label><input name="nombre" type="text" placeholder="Tu nombre" required/></div>
+            <div class="fg"><label>Nombre *</label><input name="nombre" type="text" placeholder="Tu nombre" required/></div>
+            <div class="fg"><label>Teléfono / WhatsApp *</label><input name="telefono" type="tel" inputmode="numeric" placeholder="55 1234 5678" pattern="[0-9 \-]{10,14}" title="10 dígitos" required/></div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Correo electrónico</label><input name="correo" type="email" placeholder="correo@empresa.com"/></div>
             <div class="fg"><label>Empresa</label><input name="empresa" type="text" placeholder="Tu empresa"/></div>
           </div>
-          <div class="fg"><label>Correo electrónico</label><input name="email" type="email" placeholder="correo@empresa.com" required/></div>
-          <div class="fg"><label>Teléfono / WhatsApp</label><input name="telefono" type="tel" placeholder="+52 55 0000 0000"/></div>
           <div class="fg">
-            <label>Servicio de interés</label>
-            <select name="servicio">
+            <label>Curso de interés *</label>
+            <select name="curso" required>
               <option value="">Selecciona una opción</option>
-              <option>Curso de Primeros Auxilios</option>
-              <option>Curso de RCP</option>
-              <option>Curso de DEA</option>
-              <option>Combo Completo (los 3 cursos)</option>
-              <option>Espacio Cardioprotegido (DEA + Kit)</option>
-              <option>Capacitación Empresarial a medida</option>
+              <option value="primeros_auxilios">Primeros Auxilios</option>
+              <option value="rcp">RCP — Reanimación Cardiopulmonar</option>
+              <option value="dea">DEA — Desfibrilador Externo</option>
+              <option value="rcp_dea">RCP + DEA</option>
+              <option value="primeros_auxilios_rcp_dea">Combo completo (Primeros Auxilios + RCP + DEA)</option>
+              <option value="brigadas">Brigadas de emergencia</option>
+              <option value="espacio_cardioprotegido">Espacio Cardioprotegido (DEA + Kit)</option>
             </select>
           </div>
-          <div class="fg"><label>No. de participantes</label><input name="participantes" type="text" placeholder="Ej: 15 personas"/></div>
+          <div class="frow">
+            <div class="fg"><label>No. de participantes</label><input name="participantes" type="number" min="1" max="5000" placeholder="Ej: 15"/></div>
+            <div class="fg">
+              <label>Modalidad</label>
+              <select name="modalidad" id="modalidad">
+                <option value="">Por definir</option>
+                <option value="en_sitio">En sus instalaciones</option>
+                <option value="en_azumed">En Azumed</option>
+                <option value="en_linea">En línea</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow">
+            <div class="fg"><label>Fecha preferida</label><input name="fecha" type="date"/></div>
+            <div class="fg"><label>Horario</label><input name="horario" type="text" placeholder="Ej: 9:00"/></div>
+          </div>
+          <div id="sitio-fields" style="display:none">
+            <div class="fg"><label>Dirección</label><input name="direccion" type="text" placeholder="Calle y número"/></div>
+            <div class="frow">
+              <div class="fg"><label>Colonia</label><input name="colonia" type="text"/></div>
+              <div class="fg"><label>Alcaldía / Municipio</label><input name="alcaldia" type="text"/></div>
+            </div>
+            <div class="fg"><label>Código postal</label><input name="cp" type="text" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="5 dígitos"/></div>
+          </div>
           <div class="fg"><label>Mensaje</label><textarea name="mensaje" placeholder="¿Alguna pregunta o necesidad específica?"></textarea></div>
+          <label class="chk"><input type="checkbox" name="acepto" required/> <span>He leído y acepto el aviso de privacidad de Azumed. *</span></label>
+          <label class="chk"><input type="checkbox" name="promociones"/> <span>Quiero recibir información y promociones de Azumed.</span></label>
+          <div id="form-msg" class="fmsg" role="status" aria-live="polite"></div>
           <button class="fbtn" type="submit">Enviar solicitud →</button>
         </form>
       </div>
@@ -470,36 +505,58 @@ const obs = new IntersectionObserver(entries => {
 }, {threshold: 0.1});
 document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 
+// Mostrar dirección solo si el curso es en sus instalaciones
+document.getElementById('modalidad').addEventListener('change', e => {
+  document.getElementById('sitio-fields').style.display = e.target.value === 'en_sitio' ? 'block' : 'none';
+});
+
+// Referido y UTM desde la URL (?ref=...&utm_source=...)
+const qs = new URLSearchParams(location.search);
+const attribution = { ref: qs.get('ref') || '', utm: {} };
+['source','medium','campaign','term','content'].forEach(k => { const v = qs.get('utm_' + k); if (v) attribution.utm[k] = v; });
+
 async function handleForm(e) {
   e.preventDefault();
   const form = e.target;
   const btn = form.querySelector('.fbtn');
+  const msg = document.getElementById('form-msg');
   const orig = btn.textContent;
-
+  msg.className = 'fmsg'; msg.textContent = '';
   btn.textContent = 'Enviando...';
   btn.disabled = true;
+
+  const fd = new FormData(form);
+  const data = Object.fromEntries(fd);
+  data.acepto = form.elements.acepto.checked;
+  data.promociones = form.elements.promociones.checked;
+  Object.assign(data, attribution);
 
   try {
     const res = await fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      body: JSON.stringify(data)
     });
-    if (res.ok) {
-      btn.textContent = '✓ ¡Solicitud enviada!';
-      btn.style.background = '#16a34a';
+    const out = await res.json().catch(() => ({}));
+    if (res.ok && out.ok) {
+      msg.className = 'fmsg ok';
+      msg.textContent = out.folio
+        ? '¡Solicitud recibida! Tu folio es ' + out.folio + '. Un asesor de Azumed te contactará pronto.'
+        : '¡Solicitud recibida! Un asesor de Azumed te contactará pronto.';
       form.reset();
-      setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 4000);
+      document.getElementById('sitio-fields').style.display = 'none';
     } else {
-      btn.textContent = 'Error — intenta de nuevo';
-      btn.style.background = '#c0392b';
-      setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 3500);
+      msg.className = 'fmsg err';
+      msg.textContent = res.status === 429
+        ? 'Demasiados envíos desde tu conexión. Intenta de nuevo en unos minutos o escríbenos por WhatsApp.'
+        : (out.error || 'No pudimos enviar tu solicitud. Intenta de nuevo o escríbenos por WhatsApp.');
     }
   } catch {
-    btn.textContent = 'Error de red';
-    btn.style.background = '#c0392b';
-    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; btn.disabled = false; }, 3500);
+    msg.className = 'fmsg err';
+    msg.textContent = 'Error de conexión. Intenta de nuevo o escríbenos por WhatsApp.';
   }
+  btn.textContent = orig;
+  btn.disabled = false;
 }
 </script>
 </body>
